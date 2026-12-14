@@ -17,7 +17,7 @@ import { apiFetch, ApiError } from "@/lib/api";
 import { authClient } from "@/lib/auth-client";
 import { FREE_ACTIVE_ITEM_LIMIT } from "@/lib/constants";
 import type { VendorOverview as VendorOverviewData } from "@/lib/types";
-import { cn } from "@/lib/utils";
+import { cn, formatDate } from "@/lib/utils";
 
 function OverviewSkeleton() {
   return (
@@ -312,7 +312,7 @@ export function VendorOverview() {
             </div>
             <p className="mt-1 text-muted-foreground">
               {data.plan.isPremium
-                ? "You can publish unlimited active items."
+                ? `Unlimited active items${data.plan.subscriptionExpiresAt ? ` · Expires ${formatDate(data.plan.subscriptionExpiresAt)}.` : "."}`
                 : `${data.plan.activeItemCount} of ${activeLimit} active item slots used.`}
             </p>
           </div>

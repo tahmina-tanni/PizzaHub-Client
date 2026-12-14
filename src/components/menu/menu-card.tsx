@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { MapPin, Pizza } from "lucide-react";
+import { Crown, MapPin, Pizza } from "lucide-react";
 import { getMenuCategoryLabel } from "@/lib/constants";
 import type { PublicMenuItem } from "@/lib/types";
 import { formatPrice } from "@/lib/utils";
@@ -32,6 +32,12 @@ export function MenuCard({ item, index = 0 }: { item: PublicMenuItem; index?: nu
         <span className="absolute left-3 top-3 rounded-full bg-background/90 px-2.5 py-1 text-xs font-medium text-foreground shadow-sm backdrop-blur">
           {getMenuCategoryLabel(item.category)}
         </span>
+        {item.vendor.isPremium ? (
+          <span className="absolute right-3 top-3 inline-flex items-center gap-1 rounded-full bg-amber-500/95 px-2.5 py-1 text-[11px] font-semibold text-white shadow-sm">
+            <Crown className="size-3" />
+            Premium
+          </span>
+        ) : null}
         <span className="absolute bottom-3 right-3 rounded-full bg-primary px-3 py-1 text-sm font-semibold text-primary-foreground shadow-sm">
           {formatPrice(item.price)}
         </span>

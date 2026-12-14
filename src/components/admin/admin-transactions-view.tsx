@@ -208,7 +208,7 @@ export function AdminTransactionsView() {
           <h2 className="mt-4 text-lg font-semibold">No transactions recorded yet</h2>
           <p className="mx-auto mt-2 max-w-md text-sm text-muted-foreground">
             Vendor Premium subscription payments will appear here automatically once Stripe
-            Checkout webhooks are processed in Phase 7.
+            Checkout webhooks are processed.
           </p>
         </div>
       ) : (

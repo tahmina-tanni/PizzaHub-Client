@@ -19,7 +19,7 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { authClient, isSigningOut } from "@/lib/auth-client";
-import { cn } from "@/lib/utils";
+import { cn, isEffectivePremium } from "@/lib/utils";
 
 interface NavItem {
   href: string;
@@ -163,7 +163,10 @@ export function DashboardShell({ children }: { children: ReactNode }) {
           </span>
           {role === "vendor" ? (
             <span className="rounded-full border px-2.5 py-0.5 text-[11px] font-medium capitalize text-muted-foreground">
-              {user.subscriptionPlan === "premium" ? "Premium" : "Free"} plan
+              {isEffectivePremium(user.subscriptionPlan, user.subscriptionExpiresAt)
+                ? "Premium"
+                : "Free"}{" "}
+              plan
             </span>
           ) : null}
         </div>

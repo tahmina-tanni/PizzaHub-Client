@@ -10,6 +10,7 @@ export interface MenuVendorSummary {
   id: string;
   name: string;
   location: string | null;
+  isPremium?: boolean;
 }
 
 export interface PublicMenuItem {
@@ -371,4 +372,48 @@ export interface AdminTransactionListResult {
     hasNext: boolean;
     hasPrevious: boolean;
   };
+}
+
+export interface VendorTransactionSummary {
+  id: string;
+  type: "subscription";
+  plan: SubscriptionPlan;
+  amount: number;
+  currency: string;
+  status: TransactionStatus;
+  stripeSessionId: string | null;
+  stripePaymentIntentId: string | null;
+  paidAt: string | null;
+  createdAt: string;
+}
+
+export interface PremiumPriceSummary {
+  amount: number;
+  currency: string;
+  mode: "subscription" | "payment";
+  interval: string | null;
+  periodDays: number;
+}
+
+export interface VendorSubscriptionResponse {
+  plan: {
+    subscriptionPlan: SubscriptionPlan;
+    subscriptionExpiresAt: string | null;
+    isPremium: boolean;
+    activeLimit: number | null;
+    activeItemCount: number;
+  };
+  checkoutConfigured: boolean;
+  hasPendingCheckout: boolean;
+  premiumPrice: PremiumPriceSummary | null;
+  transactions: VendorTransactionSummary[];
+}
+
+export interface CreateCheckoutSessionResult {
+  checkoutUrl: string;
+  sessionId: string;
+  mode: "subscription" | "payment";
+  amount: number;
+  currency: string;
+  plan: "premium";
 }

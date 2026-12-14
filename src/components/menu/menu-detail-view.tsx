@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import { ArrowLeft, Info, MapPin, RefreshCw, Store } from "lucide-react";
+import { ArrowLeft, Crown, Info, MapPin, RefreshCw, Store } from "lucide-react";
 import { OrderForm } from "@/components/orders/order-form";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { apiFetch, ApiError } from "@/lib/api";
@@ -162,7 +162,15 @@ export function MenuDetailRoute() {
                   <dt className="text-xs uppercase tracking-wide text-muted-foreground">
                     Vendor
                   </dt>
-                  <dd className="mt-1 font-medium">{currentItem.vendor.name}</dd>
+                  <dd className="mt-1 flex flex-wrap items-center gap-2 font-medium">
+                    <span>{currentItem.vendor.name}</span>
+                    {currentItem.vendor.isPremium ? (
+                      <span className="inline-flex items-center gap-1 rounded-full bg-amber-500/15 px-2 py-0.5 text-[11px] font-semibold text-amber-700 dark:text-amber-300">
+                        <Crown className="size-3" />
+                        Premium
+                      </span>
+                    ) : null}
+                  </dd>
                 </div>
               </div>
               <div className="flex items-start gap-3">
