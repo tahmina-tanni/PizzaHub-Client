@@ -17,7 +17,7 @@ export const MENU_STATUS_LABELS: Record<MenuStatus, string> = {
   rejected: "Rejected",
 };
 
-export const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
+export const MAX_IMAGE_BYTES = 4 * 1024 * 1024;
 export const ALLOWED_IMAGE_MIME_TYPES = [
   "image/jpeg",
   "image/png",

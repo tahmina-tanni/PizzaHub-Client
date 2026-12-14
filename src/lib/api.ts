@@ -83,7 +83,7 @@ export async function uploadVendorImage(file: File): Promise<{ url: string }> {
     throw new ApiError(
       413,
       "IMAGE_TOO_LARGE",
-      "The image must be 5 MB or smaller.",
+      "The image must be 4 MB or smaller.",
     );
   }
 
