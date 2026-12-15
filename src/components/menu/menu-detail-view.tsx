@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { ArrowLeft, Crown, Info, MapPin, RefreshCw, Store } from "lucide-react";
+import { MenuItemImage } from "@/components/menu/menu-item-image";
 import { OrderForm } from "@/components/orders/order-form";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { apiFetch, ApiError } from "@/lib/api";
@@ -129,18 +130,14 @@ export function MenuDetailRoute() {
       <div className="mt-5 grid animate-in fade-in slide-in-from-bottom-2 gap-8 lg:grid-cols-[1.25fr_0.75fr]">
         <div>
           <div className="relative aspect-[4/3] overflow-hidden rounded-3xl border bg-muted shadow-sm">
-            {currentItem.imageUrl ? (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img
-                src={currentItem.imageUrl}
-                alt={currentItem.name}
-                className="h-full w-full object-cover"
-              />
-            ) : (
-              <div className="flex h-full items-center justify-center bg-gradient-to-br from-accent to-secondary text-6xl">
-                🍕
-              </div>
-            )}
+            <MenuItemImage
+              imageUrl={currentItem.imageUrl}
+              category={currentItem.category}
+              name={currentItem.name}
+              loading="eager"
+              sizes="(max-width: 1024px) 100vw, 60vw"
+              className="transition-transform duration-500 hover:scale-[1.02]"
+            />
             <span className="absolute left-4 top-4 rounded-full bg-background/90 px-3 py-1 text-xs font-medium shadow-sm backdrop-blur">
               {getMenuCategoryLabel(currentItem.category)}
             </span>
