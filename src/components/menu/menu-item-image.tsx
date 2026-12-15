@@ -15,6 +15,7 @@ const CATEGORY_FALLBACK_IMAGES: Record<string, string> = {
 };
 
 const DEFAULT_FALLBACK_IMAGE = CATEGORY_FALLBACK_IMAGES["classic-pizza"];
+const MAX_PLACEHOLDER_DIMENSION = 32;
 
 export function getMenuFallbackImage(category: string | null | undefined): string {
   if (category && CATEGORY_FALLBACK_IMAGES[category]) {
@@ -47,11 +48,11 @@ export function MenuItemImage({
 }) {
   const primary = normalizeImageUrl(imageUrl);
   const fallback = getMenuFallbackImage(category);
-  const [failedSrc, setFailedSrc] = useState<string | null>(null);
+  const [rejectedSrc, setRejectedSrc] = useState<string | null>(null);
 
-  const failedPrimary = primary !== null && failedSrc === primary;
-  const src = primary && !failedPrimary ? primary : fallback;
-  const usingFallback = !primary || failedPrimary;
+  const rejectedPrimary = primary !== null && rejectedSrc === primary;
+  const src = primary && !rejectedPrimary ? primary : fallback;
+  const usingFallback = !primary || rejectedPrimary;
   const categoryLabel = category ? getMenuCategoryLabel(category) : "Menu item";
   const alt = usingFallback
     ? `${name} - ${categoryLabel} photo`
@@ -81,8 +82,18 @@ export function MenuItemImage({
       loading={loading}
       decoding="async"
       sizes={sizes}
+      onLoad={(event) => {
+        if (!primary || rejectedPrimary) return;
+        const image = event.currentTarget;
+        if (
+          image.naturalWidth <= MAX_PLACEHOLDER_DIMENSION ||
+          image.naturalHeight <= MAX_PLACEHOLDER_DIMENSION
+        ) {
+          setRejectedSrc(primary);
+        }
+      }}
       onError={() => {
-        if (primary && !failedPrimary) setFailedSrc(primary);
+        if (primary && !rejectedPrimary) setRejectedSrc(primary);
       }}
       className={cn("h-full w-full object-cover", className)}
     />
