@@ -8,6 +8,30 @@ import { authClient } from "@/lib/auth-client";
 import { loginSchema } from "@/lib/validators";
 import { safeReturnTo } from "@/lib/utils";
 
+/** Marker the login page uses to recognise a failed Google sign-in redirect. */
+const OAUTH_ERROR = "oauth";
+
+/**
+ * Where Better Auth sends the browser when Google sign-in fails. Better Auth
+ * appends its own `&error=<code>` after these parameters, so `error=oauth`
+ * stays the first `error` value and `returnTo` is preserved for the retry.
+ */
+function oauthErrorURL(returnTo: string): string {
+  const params = new URLSearchParams({ error: OAUTH_ERROR, returnTo });
+  return `/login?${params.toString()}`;
+}
+
+/**
+ * Friendly copy only. The provider's own `error_description` is never shown:
+ * anyone can craft a link with arbitrary text in it.
+ */
+function oauthErrorMessage(codes: string[]): string {
+  if (codes.includes("access_denied")) {
+    return "Google sign-in was cancelled. You can try again, or sign in with your email and password.";
+  }
+  return "We couldn't sign you in with Google. Please try again, or sign in with your email and password.";
+}
+
 const inputClass =
   "h-10 w-full rounded-lg border border-input bg-background px-3 text-sm outline-none transition-colors placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/30 disabled:opacity-60";
 
@@ -19,9 +43,14 @@ export function LoginForm() {
   const [password, setPassword] = useState("");
   const [pending, setPending] = useState(false);
   const [googlePending, setGooglePending] = useState(false);
+  const errorCodes = searchParams.getAll("error");
+  const oauthFailed = errorCodes[0] === OAUTH_ERROR;
+  const [oauthErrorDismissed, setOauthErrorDismissed] = useState(false);
+  const showOauthError = oauthFailed && !oauthErrorDismissed;
 
   async function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    setOauthErrorDismissed(true);
 
     const parsed = loginSchema.safeParse({ email, password });
     if (!parsed.success) {
@@ -49,19 +78,33 @@ export function LoginForm() {
 
   async function onGoogle() {
     setGooglePending(true);
+    setOauthErrorDismissed(true);
     const { error } = await authClient.signIn.social({
       provider: "google",
       callbackURL: returnTo,
+      errorCallbackURL: oauthErrorURL(returnTo),
     });
     setGooglePending(false);
 
     if (error) {
-      toast.error(error.message ?? "Google sign-in is not available right now.");
+      // Sign-in could not even start (for example Google is not configured):
+      // show the same friendly message as a failed Google redirect.
+      setOauthErrorDismissed(false);
+      router.replace(oauthErrorURL(returnTo));
     }
   }
 
   return (
     <div className="space-y-5">
+      {showOauthError ? (
+        <p
+          role="alert"
+          className="rounded-lg border border-destructive/30 bg-destructive/5 px-3 py-2 text-sm text-destructive"
+        >
+          {oauthErrorMessage(errorCodes.slice(1))}
+        </p>
+      ) : null}
+
       <form onSubmit={onSubmit} className="space-y-4" noValidate>
         <div className="space-y-1.5">
           <label htmlFor="email" className="text-sm font-medium">
