@@ -138,3 +138,21 @@
     background: color-mix(in oklch, var(--primary) 28%, transparent);
   }
 }
+/*
+ * Respect the OS "reduce motion" preference for CSS-driven motion.
+ * Motion (JS) animations are handled by <MotionConfig reducedMotion="user">.
+ */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .animate-in,
+  .animate-out {
+    animation: none !important;
+  }
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+  }
+}

@@ -17,6 +17,7 @@ import {
   UtensilsCrossed,
   X,
 } from "lucide-react";
+import { m } from "motion/react";
 import { Button } from "@/components/ui/button";
 import { authClient, isSigningOut } from "@/lib/auth-client";
 import { cn, isEffectivePremium } from "@/lib/utils";
@@ -216,7 +217,20 @@ export function DashboardShell({ children }: { children: ReactNode }) {
         <div className="sticky top-16 h-[calc(100vh-4rem)] overflow-y-auto">{sidebarContent}</div>
       </aside>
 
-      <div className="min-w-0 flex-1">{children}</div>
+      {/*
+        Opacity-only page transition: a transform here would turn this
+        wrapper into the containing block for the fixed-position dialogs
+        rendered inside dashboard pages.
+      */}
+      <m.div
+        key={pathname}
+        className="min-w-0 flex-1"
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        transition={{ duration: 0.25, ease: "easeOut" }}
+      >
+        {children}
+      </m.div>
     </div>
   );
 }
