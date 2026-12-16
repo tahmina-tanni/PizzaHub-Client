@@ -11,6 +11,7 @@ import {
   ShieldCheck,
   Soup,
 } from "lucide-react";
+import { FeaturedItems } from "@/components/menu/featured-items";
 import { buttonVariants } from "@/components/ui/button";
 import { MENU_CATEGORIES, type MenuCategory } from "@/lib/constants";
 import { cn } from "@/lib/utils";
@@ -101,14 +102,11 @@ export default function Home() {
                 🍕
               </span>
             </div>
-            <div className="mt-4 flex items-center justify-between gap-3">
-              <div>
-                <p className="text-sm font-semibold">Tonight&apos;s favourite</p>
-                <p className="text-xs text-muted-foreground">Classic pepperoni, extra cheese</p>
-              </div>
-              <span className="rounded-full bg-primary px-3 py-1 text-xs font-semibold text-primary-foreground">
-                ৳850
-              </span>
+            <div className="mt-4">
+              <p className="text-sm font-semibold">Freshly baked, locally sourced</p>
+              <p className="mt-1 text-xs text-muted-foreground">
+                Discover approved items from local kitchens.
+              </p>
             </div>
           </div>
         </div>
@@ -127,6 +125,32 @@ export default function Home() {
               </p>
             </div>
           ))}
+        </div>
+      </section>
+
+      <section className="mx-auto w-full max-w-6xl px-4 py-14 sm:px-6">
+        <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+          <div className="max-w-2xl">
+            <p className="text-xs font-medium uppercase tracking-[0.18em] text-primary">
+              Fresh picks
+            </p>
+            <h2 className="mt-2 text-2xl font-semibold tracking-tight sm:text-3xl">
+              Featured items
+            </h2>
+            <p className="mt-2 text-sm leading-6 text-muted-foreground">
+              Real items from approved local vendors, ready to order right now.
+            </p>
+          </div>
+          <Link
+            href="/menu"
+            className="inline-flex shrink-0 items-center gap-2 text-sm font-medium text-primary transition-colors hover:text-primary/80"
+          >
+            View the full menu
+            <ArrowRight className="size-4" />
+          </Link>
+        </div>
+        <div className="mt-8">
+          <FeaturedItems />
         </div>
       </section>
 
