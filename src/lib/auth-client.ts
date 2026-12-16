@@ -70,3 +70,55 @@ export function clearSignOut(): void {
 export function isSigningOut(): boolean {
   return signingOut;
 }
+
+let staleCookieClear: Promise<boolean> | null = null;
+
+/**
+ * Query flag telling the proxy that the server rejected this session cookie
+ * and it could not be cleared, so `/login` must render instead of bouncing
+ * back to `/dashboard`. Keep in sync with `src/proxy.ts`.
+ */
+const STALE_SESSION_QUERY = "session=expired";
+
+/**
+ * Sends a visitor with no valid session to the login page.
+ *
+ * Call this only after `useSession()` has resolved to no session. On a
+ * dashboard route that means the proxy saw a session cookie that the server
+ * rejected (for example a cookie signed with a rotated BETTER_AUTH_SECRET).
+ * Better Auth treats such a cookie as "no session" but leaves it in place, and
+ * the proxy only checks that the cookie exists, so `/login` would bounce back
+ * to `/dashboard` forever. Sign-out always expires the cookie server-side, so
+ * clear it first, then redirect. Valid sessions never reach this function.
+ */
+export function redirectToLogin(
+  router: { replace: (href: string) => void },
+  pathname: string | null,
+): void {
+  const target = `/login?returnTo=${encodeURIComponent(pathname || "/dashboard")}`;
+  if (!staleCookieClear) {
+    // One request even when several guards on the page redirect at once, and
+    // never block the redirect for long if the sign-out request stalls.
+    // Resolves true only when the server confirmed the sign-out (the client
+    // returns HTTP errors as `{ error }` rather than throwing).
+    staleCookieClear = Promise.race([
+      authClient.signOut().then(
+        (result) => !result?.error,
+        () => false,
+      ),
+      new Promise<boolean>((resolve) => setTimeout(() => resolve(false), 4000)),
+    ]).finally(() => {
+      // Keep the settled promise briefly so the session refresh that follows
+      // sign-out (and other guards on the page) reuse it instead of signing
+      // out again; a later stale cookie in the same tab is still handled.
+      setTimeout(() => {
+        staleCookieClear = null;
+      }, 5000);
+    });
+  }
+  // If the cookie could not be cleared (sign-out failed or timed out), flag the
+  // redirect so the proxy renders /login instead of sending it back here.
+  void staleCookieClear.then((cleared) =>
+    router.replace(cleared ? target : `${target}&${STALE_SESSION_QUERY}`),
+  );
+}

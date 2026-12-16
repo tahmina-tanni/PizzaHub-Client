@@ -2,7 +2,7 @@
 
 import { usePathname, useRouter } from "next/navigation";
 import { Suspense, useEffect, type ReactNode } from "react";
-import { authClient, isSigningOut } from "@/lib/auth-client";
+import { authClient, isSigningOut, redirectToLogin } from "@/lib/auth-client";
 
 function CustomerGuardDefaultFallback() {
   return (
@@ -29,7 +29,7 @@ function CustomerGuardInner({
   useEffect(() => {
     if (isPending || isSigningOut()) return;
     if (!session) {
-      router.replace(`/login?returnTo=${encodeURIComponent(pathname || "/dashboard")}`);
+      redirectToLogin(router, pathname);
       return;
     }
     if ((session.user.role ?? "customer") !== "customer") {

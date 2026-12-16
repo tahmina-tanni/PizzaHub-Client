@@ -20,7 +20,7 @@ import {
 } from "lucide-react";
 import { m } from "motion/react";
 import { Button } from "@/components/ui/button";
-import { authClient, isSigningOut } from "@/lib/auth-client";
+import { authClient, isSigningOut, redirectToLogin } from "@/lib/auth-client";
 import { cn, isEffectivePremium } from "@/lib/utils";
 
 interface NavItem {
@@ -72,7 +72,7 @@ export function DashboardShell({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     if (!isPending && !session && !isSigningOut()) {
-      router.replace(`/login?returnTo=${encodeURIComponent(pathname || "/dashboard")}`);
+      redirectToLogin(router, pathname);
     }
   }, [isPending, session, router, pathname]);
 

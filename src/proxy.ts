@@ -37,7 +37,14 @@ export function proxy(request: NextRequest) {
     return NextResponse.redirect(url);
   }
 
-  if ((pathname === "/login" || pathname === "/register") && hasSession) {
+  // A dashboard guard that could not clear a server-rejected session cookie
+  // (see `redirectToLogin` in src/lib/auth-client.ts) adds ?session=expired;
+  // let the login page render so the user can sign in again instead of being
+  // bounced back to the dashboard.
+  const staleSession =
+    pathname === "/login" && request.nextUrl.searchParams.get("session") === "expired";
+
+  if ((pathname === "/login" || pathname === "/register") && hasSession && !staleSession) {
     const returnTo = safeReturnTo(request.nextUrl.searchParams.get("returnTo"));
     const target = new URL(returnTo ?? "/dashboard", request.url);
     const url = request.nextUrl.clone();
