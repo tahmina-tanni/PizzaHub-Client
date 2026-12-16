@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
+import { CustomerGuard } from "@/components/orders/customer-guard";
 import {
   OrderDetailRoute,
   OrderDetailSkeleton,
@@ -12,8 +13,10 @@ export const metadata: Metadata = {
 
 export default function OrderDetailPage() {
   return (
-    <Suspense fallback={<OrderDetailSkeleton />}>
-      <OrderDetailRoute />
-    </Suspense>
+    <CustomerGuard fallback={<OrderDetailSkeleton />}>
+      <Suspense fallback={<OrderDetailSkeleton />}>
+        <OrderDetailRoute />
+      </Suspense>
+    </CustomerGuard>
   );
 }

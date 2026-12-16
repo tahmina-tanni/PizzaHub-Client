@@ -1,6 +1,12 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { SESSION_COOKIE_NAMES } from "@/lib/constants";
 
+/** MongoDB ObjectId: menu item ids are always 24 hexadecimal characters. */
+const OBJECT_ID_PATTERN = /^[a-f0-9]{24}$/i;
+
+/** Not a route: rewriting here renders the root not-found page with a 404. */
+const MENU_ITEM_NOT_FOUND_PATH = "/_menu-item-not-found";
+
 /** Only allow same-origin, absolute paths as post-auth destinations. */
 function safeReturnTo(value: string | null): string | null {
   if (!value) return null;
@@ -25,6 +31,18 @@ export function proxy(request: NextRequest) {
     url.search = "";
     url.searchParams.set("returnTo", `${pathname}${search}`);
     return NextResponse.redirect(url);
+  }
+
+  // A menu item id that is not a MongoDB ObjectId can never exist. Answer it
+  // here with a real 404 status: with Cache Components the page itself streams
+  // its shell (status 200) before any check inside it could run. The rewrite
+  // target matches no route, so the branded not-found page renders as a 404.
+  const menuItemId = /^\/menu\/([^/]+)\/?$/.exec(pathname)?.[1];
+  if (menuItemId !== undefined && !OBJECT_ID_PATTERN.test(menuItemId)) {
+    const url = request.nextUrl.clone();
+    url.pathname = MENU_ITEM_NOT_FOUND_PATH;
+    url.search = "";
+    return NextResponse.rewrite(url);
   }
 
   // Menu browsing stays public at `/menu`; only item detail pages require a

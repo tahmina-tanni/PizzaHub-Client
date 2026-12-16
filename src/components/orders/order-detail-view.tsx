@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useParams, useRouter } from "next/navigation";
+import { useParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import {
   ArrowLeft,
@@ -18,7 +18,7 @@ import { OrderStatusBadge } from "@/components/orders/order-status-badge";
 import { OrderStatusTimeline } from "@/components/orders/order-status-timeline";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { apiFetch, ApiError } from "@/lib/api";
-import { authClient, isSigningOut } from "@/lib/auth-client";
+import { authClient } from "@/lib/auth-client";
 import type { OrderView } from "@/lib/types";
 import { cn, formatDate, formatDateTime, formatPrice } from "@/lib/utils";
 
@@ -38,8 +38,10 @@ export function OrderDetailSkeleton() {
 export function OrderDetailRoute() {
   const params = useParams<{ id: string }>();
   const orderId = params.id;
-  const router = useRouter();
   const { data: session, isPending } = authClient.useSession();
+  // Rendered inside <CustomerGuard>, which redirects guests to login and
+  // other roles to /dashboard; only fetch for a signed-in customer.
+  const isCustomer = (session?.user.role ?? "customer") === "customer";
   const [orderState, setOrder] = useState<{ key: string; order: OrderView } | null>(null);
   const [error, setError] = useState<{
     key: string;
@@ -51,15 +53,7 @@ export function OrderDetailRoute() {
   const requestKey = `${orderId}:${reloadToken}`;
 
   useEffect(() => {
-    if (!isPending && !session && !isSigningOut()) {
-      router.replace(
-        `/login?returnTo=${encodeURIComponent(`/dashboard/orders/${orderId}`)}`,
-      );
-    }
-  }, [isPending, session, router, orderId]);
-
-  useEffect(() => {
-    if (!session) return;
+    if (!session || !isCustomer) return;
     const controller = new AbortController();
 
     apiFetch<{ order: OrderView }>(`/orders/${encodeURIComponent(orderId)}`, {
@@ -79,7 +73,7 @@ export function OrderDetailRoute() {
       });
 
     return () => controller.abort();
-  }, [session, orderId, requestKey]);
+  }, [session, isCustomer, orderId, requestKey]);
 
   const loading = orderState?.key !== requestKey && error?.key !== requestKey;
   const activeError = error?.key === requestKey ? error : null;
@@ -106,7 +100,7 @@ export function OrderDetailRoute() {
     }
   }
 
-  if (loading || isPending || !session) return <OrderDetailSkeleton />;
+  if (loading || isPending || !session || !isCustomer) return <OrderDetailSkeleton />;
 
   if (activeError || !currentOrder) {
     return (

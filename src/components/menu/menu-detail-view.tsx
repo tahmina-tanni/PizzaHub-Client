@@ -84,6 +84,10 @@ export function MenuDetailRoute() {
     const notFound = activeError?.status === 404;
     return (
       <main className="mx-auto flex w-full max-w-2xl flex-1 flex-col items-center justify-center px-4 py-20 text-center">
+        {/* The response status is already 200 once the page streams; keep a
+            missing item out of search indexes like a 404. Malformed ids get a
+            real 404 from src/proxy.ts. */}
+        {notFound ? <meta name="robots" content="noindex" /> : null}
         <span className="flex size-14 items-center justify-center rounded-full bg-muted text-2xl">
           🍕
         </span>

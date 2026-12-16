@@ -248,6 +248,9 @@ export function AdminUsersManager() {
           <ul className="space-y-3">
             {users.map((user) => {
               const isSelf = user.id === currentAdminId;
+              // Admins cannot block other admins (the server enforces this too);
+              // an admin who is already blocked can still be unblocked.
+              const isProtectedAdmin = !isSelf && user.role === "admin" && !user.isBlocked;
               return (
                 <li
                   key={user.id}
@@ -299,6 +302,11 @@ export function AdminUsersManager() {
                       <span className="inline-flex items-center gap-1.5 rounded-lg border bg-muted/50 px-3 py-1.5 text-xs text-muted-foreground">
                         <ShieldAlert className="size-3.5" />
                         Self-protected
+                      </span>
+                    ) : isProtectedAdmin ? (
+                      <span className="inline-flex items-center gap-1.5 rounded-lg border bg-muted/50 px-3 py-1.5 text-xs text-muted-foreground">
+                        <ShieldAlert className="size-3.5" />
+                        Admin-protected
                       </span>
                     ) : (
                       <Button
