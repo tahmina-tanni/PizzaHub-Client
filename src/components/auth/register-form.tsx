@@ -19,7 +19,11 @@ export function RegisterForm() {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [role, setRole] = useState<SelfServiceRole>("customer");
+  // `?role=vendor` (e.g. from the footer's "Become a vendor" link) preselects
+  // Vendor. Only that exact value is honoured; anything else keeps Customer.
+  const [role, setRole] = useState<SelfServiceRole>(() =>
+    searchParams.get("role") === "vendor" ? "vendor" : "customer",
+  );
   const [businessName, setBusinessName] = useState("");
   const [location, setLocation] = useState("");
   const [pending, setPending] = useState(false);

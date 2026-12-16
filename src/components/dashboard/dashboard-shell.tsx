@@ -11,6 +11,7 @@ import {
   Pizza,
   PlusCircle,
   Receipt,
+  ShoppingBag,
   Store,
   UserRound,
   Users,
@@ -31,6 +32,7 @@ interface NavItem {
 
 const customerNav: NavItem[] = [
   { href: "/dashboard", label: "Overview", icon: LayoutDashboard, exact: true },
+  { href: "/dashboard/orders", label: "My Orders", icon: ShoppingBag },
   { href: "/dashboard/profile", label: "Profile Settings", icon: UserRound },
   { href: "/menu", label: "Browse Menu", icon: Store },
 ];

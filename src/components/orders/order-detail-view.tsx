@@ -124,10 +124,10 @@ export function OrderDetailRoute() {
         </p>
         <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
           <Link
-            href="/dashboard"
+            href="/dashboard/orders"
             className={cn(buttonVariants({ size: "lg" }), "h-10 px-4")}
           >
-            Back to dashboard
+            Back to my orders
           </Link>
           {activeError?.status !== 404 ? (
             <Button
@@ -150,11 +150,11 @@ export function OrderDetailRoute() {
   return (
     <main className="mx-auto w-full max-w-5xl flex-1 px-4 py-8 sm:px-6 sm:py-10">
       <Link
-        href="/dashboard"
+        href="/dashboard/orders"
         className="inline-flex items-center gap-1.5 text-sm text-muted-foreground transition-colors hover:text-foreground"
       >
         <ArrowLeft className="size-4" />
-        Back to dashboard
+        Back to my orders
       </Link>
 
       <div className="mt-5 flex flex-wrap items-start justify-between gap-3">

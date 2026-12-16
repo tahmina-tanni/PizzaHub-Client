@@ -278,11 +278,19 @@ export function CustomerDashboard() {
       <section className="mt-8">
         <div className="flex items-center justify-between gap-3">
           <h2 className="text-lg font-semibold tracking-tight">Order history</h2>
-          {stats.cancelled > 0 ? (
-            <p className="text-xs text-muted-foreground">
-              {stats.cancelled} cancelled order{stats.cancelled === 1 ? "" : "s"}
-            </p>
-          ) : null}
+          <div className="flex items-center gap-3">
+            {stats.cancelled > 0 ? (
+              <p className="text-xs text-muted-foreground">
+                {stats.cancelled} cancelled order{stats.cancelled === 1 ? "" : "s"}
+              </p>
+            ) : null}
+            <Link
+              href="/dashboard/orders"
+              className="text-sm font-medium text-primary transition-colors hover:text-primary/80"
+            >
+              View all orders
+            </Link>
+          </div>
         </div>
 
         <div className="mt-4">

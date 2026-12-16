@@ -21,6 +21,7 @@ const exploreLinks = [
 const accountLinks = [
   { href: "/login", label: "Sign in" },
   { href: "/register", label: "Create account" },
+  { href: "/register?role=vendor", label: "Become a vendor" },
 ];
 
 function GitHubIcon({ className }: { className?: string }) {

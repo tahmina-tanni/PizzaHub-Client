@@ -3,6 +3,7 @@ import {
   CreditCard,
   LayoutDashboard,
   Receipt,
+  ShoppingBag,
   UserRound,
   Users,
   UtensilsCrossed,
@@ -39,7 +40,11 @@ export function accountLinksForRole(role: string | null | undefined): AccountLin
       { href: "/dashboard/admin/transactions", label: "Transactions", icon: Receipt },
     ];
   }
-  return [{ ...dashboardLink, label: "My orders" }, profileLink];
+  return [
+    dashboardLink,
+    { href: "/dashboard/orders", label: "My orders", icon: ShoppingBag },
+    profileLink,
+  ];
 }
 
 export function userInitials(name: string | null | undefined): string {
