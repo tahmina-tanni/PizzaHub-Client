@@ -18,6 +18,11 @@ const exploreLinks = [
   { href: "/dashboard", label: "My dashboard" },
 ];
 
+const legalLinks = [
+  { href: "/privacy-policy", label: "Privacy Policy" },
+  { href: "/terms", label: "Terms of Service" },
+];
+
 const accountLinks = [
   { href: "/login", label: "Sign in" },
   { href: "/register", label: "Create account" },
@@ -108,7 +113,20 @@ export function SiteFooter() {
 
       <div className="border-t border-border/70">
         <div className="mx-auto flex w-full max-w-6xl flex-col gap-2 px-4 py-5 text-xs text-muted-foreground sm:flex-row sm:items-center sm:justify-between sm:px-6">
-          <p>© PizzaHub. Baked with care.</p>
+          <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:gap-4">
+            <p>© PizzaHub. Baked with care.</p>
+            <nav aria-label="Legal">
+              <ul className="flex flex-wrap items-center gap-x-4 gap-y-1">
+                {legalLinks.map((link) => (
+                  <li key={link.href}>
+                    <Link href={link.href} className={linkClass}>
+                      {link.label}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </nav>
+          </div>
           <p>Prices shown in BDT. Online payments are used only for vendor Premium plans.</p>
         </div>
       </div>
