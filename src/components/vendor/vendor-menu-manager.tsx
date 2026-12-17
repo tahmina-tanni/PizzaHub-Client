@@ -105,6 +105,13 @@ export function VendorMenuManager() {
       signal: controller.signal,
     })
       .then((data) => {
+        // A delete or pause can empty the last page. Step back to the new last
+        // page, or to page 1 when the result set is now completely empty.
+        if (data.items.length === 0 && page > 1) {
+          const { totalPages } = data.pagination;
+          setPage(totalPages > 0 ? Math.min(page - 1, totalPages) : 1);
+          return;
+        }
         setResult({ key: requestKey, data });
       })
       .catch((caught: unknown) => {

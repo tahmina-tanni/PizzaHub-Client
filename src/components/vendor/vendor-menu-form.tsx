@@ -7,8 +7,8 @@ import { ArrowLeft, ImagePlus, Info, Loader2, Save, UploadCloud } from "lucide-r
 import { toast } from "sonner";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { apiFetch, ApiError, uploadVendorImage } from "@/lib/api";
-import { MENU_CATEGORIES, type MenuCategory } from "@/lib/constants";
-import type { VendorMenuItem, VendorProfile } from "@/lib/types";
+import { FREE_ACTIVE_ITEM_LIMIT, MENU_CATEGORIES, type MenuCategory } from "@/lib/constants";
+import type { VendorMenuItem, VendorOverview, VendorProfile } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
 const inputClass =
@@ -36,6 +36,7 @@ export function VendorMenuForm({ mode, itemId }: VendorMenuFormProps) {
   const [uploadError, setUploadError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
+  const [plan, setPlan] = useState<VendorOverview["plan"] | null>(null);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -71,6 +72,11 @@ export function VendorMenuForm({ mode, itemId }: VendorMenuFormProps) {
         })
         .catch(() => {
           // Optional pre-fill; vendor can still enter location manually.
+        });
+      apiFetch<VendorOverview>("/vendor/overview", { signal: controller.signal })
+        .then((response) => setPlan(response.plan))
+        .catch(() => {
+          // Optional plan notice; the server still enforces the limit.
         });
     }
 
@@ -230,6 +236,33 @@ export function VendorMenuForm({ mode, itemId }: VendorMenuFormProps) {
         </div>
       ) : null}
 
+      {mode === "create" && plan ? (
+        <div
+          data-testid="vendor-plan-notice"
+          className="flex items-start gap-3 rounded-2xl border bg-muted/40 p-4 text-sm text-muted-foreground"
+        >
+          <Info className="mt-0.5 size-4 shrink-0 text-primary" />
+          {plan.isPremium ? (
+            <p>
+              <strong className="text-foreground">Premium plan:</strong> unlimited active menu
+              items ({plan.activeItemCount} active now).
+            </p>
+          ) : (
+            <p>
+              <strong className="text-foreground">Free plan:</strong> {plan.activeItemCount} of{" "}
+              {plan.activeLimit ?? FREE_ACTIVE_ITEM_LIMIT} active menu items in use.{" "}
+              {plan.activeItemCount >= (plan.activeLimit ?? FREE_ACTIVE_ITEM_LIMIT)
+                ? "Your active slots are full: if this item is approved, it is saved as inactive until you deactivate another item or "
+                : `New items count towards the limit once an admin approves them. To list more than ${plan.activeLimit ?? FREE_ACTIVE_ITEM_LIMIT} at once, `}
+              <Link href="/dashboard/vendor/subscription" className="font-medium text-primary underline">
+                upgrade to Premium
+              </Link>
+              .
+            </p>
+          )}
+        </div>
+      ) : null}
+
       <form
         onSubmit={onSubmit}
         className="space-y-5 rounded-2xl border bg-card p-5 text-card-foreground shadow-sm sm:p-6"
@@ -256,7 +289,7 @@ export function VendorMenuForm({ mode, itemId }: VendorMenuFormProps) {
 
             <div className="flex-1 space-y-2">
               <p className="text-xs text-muted-foreground">
-                Upload a JPEG, PNG, or WebP image (up to 5 MB). Images are hosted through
+                Upload a JPEG, PNG, or WebP image (up to 4 MB). Images are hosted through
                 PizzaHub&apos;s secure ImgBB backend endpoint.
               </p>
               <label
